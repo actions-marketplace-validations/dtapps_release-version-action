@@ -22,7 +22,7 @@ jobs:
         GIT_SHIM_SAFE_DIRECTORY: 'true'
     steps:
       - name: 检出代码
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
       - name: 设置 Go 工具链目录
         shell: bash
         run: |
