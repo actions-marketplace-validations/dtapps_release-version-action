@@ -2,7 +2,7 @@
 
 [![GitHub visits](https://visitor-badge.laobi.icu/badge?page_id=github/dtapps/release-version-action)](https://github.com/dtapps/release-version-action) [![GitHub latest release](https://img.shields.io/github/v/release/dtapps/release-version-action?style=flat)](https://github.com/dtapps/release-version-action/releases) [![GitHub time since last release](https://img.shields.io/github/release-date/dtapps/release-version-action)](https://github.com/dtapps/release-version-action) [![GHCR pulls](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fghcr-badge.elias.eu.org%2Fapi%2Fdtapps%2Frelease-version-action%2Frelease-version-action&query=downloadCount&label=ghcr%20pulls&logo=docker&logoColor=white&color=2496ed)](https://github.com/dtapps/release-version-action/pkgs/container/release-version-action) [![Repository age](https://img.shields.io/github/created-at/dtapps/release-version-action)](https://github.com/dtapps/release-version-action) [![Go version](https://img.shields.io/github/go-mod/go-version/dtapps/release-version-action?style=flat)](https://go.dev/) [![License](https://img.shields.io/github/license/dtapps/release-version-action?style=flat)](LICENSE)
 
-Resolves release versions in GitHub Actions, derives nightly versions, and validates versions against Git tags. Uses the same version rules as the [CNB release-version plugin](https://cnb.cool/dtapp/plugins/release-version), with parameters passed via `with` instead of `settings` and outputs exposed through step `outputs`.
+Resolves release versions in GitHub Actions, derives nightly versions, and validates versions against Git tags. Parameters are passed via `with` and outputs exposed through step `outputs`.
 
 ## Features
 
