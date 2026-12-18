@@ -54,42 +54,62 @@ inputs:
     default: ''
 
 outputs:
+  # Composite Action 的 outputs 必须显式用 value 从步骤输出映射，
+  # 不像 Docker Action 那样自动透传容器写入的 GITHUB_OUTPUT；漏了 value 就一个输出都拿不到。
   name:
     description: '仅 parse-prefix：名称前缀（如 lib-v1.2.3 中的 lib）'
+    value: ${{ steps.run.outputs.name }}
   tag:
     description: '归一化后的 Git Tag / Release 版本号'
+    value: ${{ steps.run.outputs.tag }}
   version:
     description: '去掉 v / V 前缀的版本号'
+    value: ${{ steps.run.outputs.version }}
   prerelease:
     description: '是否为预发布版本：true / false'
+    value: ${{ steps.run.outputs.prerelease }}
   version_type:
     description: '版本类型：正式版 / 预发布'
+    value: ${{ steps.run.outputs.version_type }}
   channel:
     description: '发布渠道：stable / rc / beta / alpha / nightly'
+    value: ${{ steps.run.outputs.channel }}
   version_base:
     description: '三段数字打包基版本'
+    value: ${{ steps.run.outputs.version_base }}
   version_pkg:
     description: '将短横线替换为波浪号的打包版本'
+    value: ${{ steps.run.outputs.version_pkg }}
   pre_note:
     description: '人类可读的版本摘要'
+    value: ${{ steps.run.outputs.pre_note }}
   commit:
     description: 'parse 输入的有效提交 SHA，否则为空字符串'
+    value: ${{ steps.run.outputs.commit }}
   head_commit:
     description: '当前 HEAD 的完整提交 SHA'
+    value: ${{ steps.run.outputs.head_commit }}
   commit_full:
     description: '当前 HEAD 的完整提交 SHA，兼容输出'
+    value: ${{ steps.run.outputs.commit_full }}
   commit_short:
     description: '当前 HEAD 的短提交 SHA'
+    value: ${{ steps.run.outputs.commit_short }}
   nightly_base:
     description: '自动推导 nightly 时使用的基版本'
+    value: ${{ steps.run.outputs.nightly_base }}
   validated:
     description: 'validate 校验通过时为 true'
+    value: ${{ steps.run.outputs.validated }}
   tag_exists:
     description: 'validate：同名 Tag 是否存在'
+    value: ${{ steps.run.outputs.tag_exists }}
   latest_stable:
     description: 'validate：数值最大的严格正式版 Tag'
+    value: ${{ steps.run.outputs.latest_stable }}
   tag_commit:
     description: 'validate：同名 Tag 指向的提交 SHA'
+    value: ${{ steps.run.outputs.tag_commit }}
 
 runs:
   using: 'composite'
@@ -104,6 +124,7 @@ runs:
     # Composite Action 不会自动注入 INPUT_*，这里按 Docker Action 的规则显式映射，
     # 保证配置文件与 with 参数的优先级逻辑完全一致。
     - name: 解析或校验版本号
+      id: run
       shell: bash
       env:
         INPUT_MODE: ${{ inputs.mode }}
