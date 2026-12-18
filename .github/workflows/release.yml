@@ -356,7 +356,7 @@ jobs:
     name: 发布 SkillHub
     runs-on: ubuntu-26.04
     container:
-      image: ghcr.io/dtapps/node/skill:26.15.0
+      image: ghcr.io/dtapps/node/skill:26.15.1
       env:
         GIT_SHIM_SAFE_DIRECTORY: 'true'
     needs: [version-gate, release, publish-config]
@@ -419,7 +419,7 @@ jobs:
     name: 发布 ClawHub
     runs-on: ubuntu-26.04
     container:
-      image: ghcr.io/dtapps/node/skill:26.15.0
+      image: ghcr.io/dtapps/node/skill:26.15.1
       env:
         GIT_SHIM_SAFE_DIRECTORY: 'true'
     needs: [version-gate, release, publish-config]
@@ -495,7 +495,7 @@ jobs:
     name: 发布 Secure Skills
     runs-on: ubuntu-26.04
     container:
-      image: ghcr.io/dtapps/node/skill:26.15.0
+      image: ghcr.io/dtapps/node/skill:26.15.1
       env:
         GIT_SHIM_SAFE_DIRECTORY: 'true'
     needs: [version-gate, release, publish-config]
