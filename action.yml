@@ -6,6 +6,14 @@ branding:
   color: 'blue'
 
 inputs:
+  action_repository:
+    description: 'Action 仓库，默认当前 Action 所在仓库'
+    required: false
+    default: ${{ github.action_repository }}
+  action_ref:
+    description: 'Action 当前版本，默认调用方 pin 的 ref（tag / 分支 / commit SHA）'
+    required: false
+    default: ${{ github.action_ref }}
   cli_version:
     description: '要执行的 CLI 版本，填 Release tag（如 v1.2.3）；latest 表示最新正式版'
     required: false
@@ -114,13 +122,24 @@ outputs:
 runs:
   using: 'composite'
   steps:
+    # 获取当前正在执行的 Action 对应版本的仓库脚本
+    - name: 获取 Action 脚本
+      uses: actions/checkout@v4
+      env:
+        ACTION_REPOSITORY: ${{ github.action_repository }}
+        ACTION_REF: ${{ github.action_ref }}
+      with:
+        repository: ${{ env.ACTION_REPOSITORY }}
+        ref: ${{ env.ACTION_REF }}
+        path: .github/actions/release-version-action
+        persist-credentials: false
     # 下载当前平台对应的 Release 附件（归档里的静态二进制），不解压到仓库目录。
     - name: 下载 CLI
       shell: bash
       env:
         CLI_VERSION: ${{ inputs.cli_version }}
         GH_TOKEN: ${{ github.token }}
-      run: bash "${{ github.action_path }}/scripts/action/download.sh"
+      run: bash "$GITHUB_WORKSPACE/.github/actions/release-version-action/scripts/action/download.sh"
     # Composite Action 不会自动注入 INPUT_*，这里按 Docker Action 的规则显式映射，
     # 保证配置文件与 with 参数的优先级逻辑完全一致。
     - name: 解析或校验版本号
@@ -137,4 +156,4 @@ runs:
         INPUT_FETCH_TAGS: ${{ inputs.fetch_tags }}
         INPUT_ALLOW_EXISTING_NIGHTLY: ${{ inputs.allow_existing_nightly }}
         INPUT_CONFIG_FILE: ${{ inputs.config_file }}
-      run: bash "${{ github.action_path }}/scripts/action/run.sh"
+      run: bash "$GITHUB_WORKSPACE/.github/actions/release-version-action/scripts/action/run.sh"
