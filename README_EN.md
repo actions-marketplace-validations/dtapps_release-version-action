@@ -13,6 +13,7 @@ Resolves release versions in GitHub Actions, derives nightly versions, and valid
 - Validates duplicate tags and stable-version ordering, with an option to allow re-running the same nightly on the same day
 - Outputs the version, channel, packaging version, and commit information
 - Does not create, delete, or move Releases or Git tags
+- No build required: the Composite Action downloads the static binary from the matching Release archive for the current platform (linux / darwin / windows) at runtime
 
 ## Quick start
 
@@ -50,10 +51,11 @@ In production, replace `@main` with a verified version tag or commit SHA.
 
 ## Inputs
 
-GitHub Actions converts `with` parameters into `INPUT_*` environment variables inside the container. Booleans use `true` / `false`.
+GitHub Actions converts `with` parameters into `INPUT_*` environment variables. Booleans use `true` / `false`.
 
 | Parameter                | Type    | Default              | Description                                                                                                                                                                                                                                                                                                                                     |
 |--------------------------|---------|----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `cli_version`            | string  | `latest`             | CLI version to run, use a Release tag (e.g. `v1.2.3`); `latest` means the latest stable release                                                                                                                                                                                                                                                 |
 | `mode`                   | string  | Required, no default | `parse` / `parse-prefix` / `validate` / `validate-prefix`                                                                                                                                                                                                                                                                                       |
 | `version`                | string  | Auto-generated       | Version to parse or validate. When empty or all whitespace: with `default_nightly: false` (default), generates `vYYYYMMDDHHmmss` in the local timezone (e.g. `v20260407144938`); with `default_nightly: true`, derives a nightly version (equivalent to setting `version: nightly`). Prefix modes (`*-prefix`) reject an empty version and fail |
 | `commit`                 | string  | `${{ github.sha }}`  | `parse` only: pass-through commit, accepts only a 40-character lowercase hex SHA; invalid values output an empty string                                                                                                                                                                                                                         |
@@ -341,7 +343,7 @@ go build -o release-version-action .
 go test ./...
 ```
 
-A Docker Action injects `with` parameters as `INPUT_*` environment variables and writes step outputs to the file specified by `GITHUB_OUTPUT`. For local runs, simulate these two variables and set `GITHUB_WORKSPACE` to point to a Git repository.
+A Composite Action injects `with` parameters as `INPUT_*` environment variables in the run step (same rule as a Docker Action) and writes step outputs to the file specified by `GITHUB_OUTPUT`. For local runs, simulate these two variables and set `GITHUB_WORKSPACE` to point to a Git repository.
 
 Resolving a prefixed version locally:
 

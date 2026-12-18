@@ -13,6 +13,7 @@
 - 校验重复 Tag、正式版新旧关系，可选允许同日重跑 nightly
 - 输出版本号、渠道、打包版本和提交信息
 - 不创建、删除或移动 Release / Git Tag
+- 免构建：Composite Action 运行时按平台（linux / darwin / windows）自动下载对应 Release 归档里的静态二进制
 
 ## 快速开始
 
@@ -50,10 +51,11 @@ jobs:
 
 ## 输入
 
-GitHub Actions 会将 `with` 参数转换为容器内的 `INPUT_*` 环境变量。布尔值使用 `true` / `false`。
+GitHub Actions 会将 `with` 参数转换为 `INPUT_*` 环境变量。布尔值使用 `true` / `false`。
 
 | 参数                     | 类型    | 默认值              | 说明                                                                                                                                                                                                                                           |
 |--------------------------|---------|---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `cli_version`            | string  | `latest`            | 要执行的 CLI 版本，填 Release tag（如 `v1.2.3`）；`latest` 表示最新正式版                                                                                                                                                                      |
 | `mode`                   | string  | 无，必填            | `parse` / `parse-prefix` / `validate` / `validate-prefix`                                                                                                                                                                                      |
 | `version`                | string  | 自动生成            | 待解析或校验的版本号；为空或全是空白时：`default_nightly: false`（默认）按本地时区生成 `vYYYYMMDDHHmmss`（如 `v20260407144938`）；`default_nightly: true` 推导 nightly（等价于显式传 `nightly`）。前缀模式（`*-prefix`）不接受空版本，直接报错 |
 | `commit`                 | string  | `${{ github.sha }}` | 仅 `parse`：透传提交，只接受 40 位小写十六进制 SHA，非法值输出空字符串                                                                                                                                                                         |
@@ -341,7 +343,7 @@ go build -o release-version-action .
 go test ./...
 ```
 
-Docker Action 会将 `with` 参数注入为 `INPUT_*` 环境变量，并将步骤输出写入 `GITHUB_OUTPUT` 指定的文件。本地运行时可模拟这两个变量，同时设置 `GITHUB_WORKSPACE` 指向 Git 仓库。
+Composite Action 会在运行步骤里把 `with` 参数注入为 `INPUT_<参数名大写>` 环境变量（与 Docker Action 的规则一致），并将步骤输出写入 `GITHUB_OUTPUT` 指定的文件。本地运行时可模拟这两个变量，同时设置 `GITHUB_WORKSPACE` 指向 Git 仓库。
 
 本地解析带前缀的版本号：
 

@@ -6,6 +6,10 @@ branding:
   color: 'blue'
 
 inputs:
+  cli_version:
+    description: '要执行的 CLI 版本，填 Release tag（如 v1.2.3）；latest 表示最新正式版'
+    required: false
+    default: 'latest'
   mode:
     description: '运行模式：parse / parse-prefix / validate / validate-prefix；prefix 模式按「名称-版本」形式（如 lib-v1.2.3）解析，nightly 与新旧比较只看同前缀
       tag'
@@ -88,5 +92,28 @@ outputs:
     description: 'validate：同名 Tag 指向的提交 SHA'
 
 runs:
-  using: 'docker'
-  image: 'Dockerfile'
+  using: 'composite'
+  steps:
+    # 下载当前平台对应的 Release 附件（归档里的静态二进制），不解压到仓库目录。
+    - name: 下载 CLI
+      shell: bash
+      env:
+        CLI_VERSION: ${{ inputs.cli_version }}
+        GH_TOKEN: ${{ github.token }}
+      run: bash "${{ github.action_path }}/scripts/action/download.sh"
+    # Composite Action 不会自动注入 INPUT_*，这里按 Docker Action 的规则显式映射，
+    # 保证配置文件与 with 参数的优先级逻辑完全一致。
+    - name: 解析或校验版本号
+      shell: bash
+      env:
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_COMMIT: ${{ inputs.commit }}
+        INPUT_DEFAULT_NIGHTLY: ${{ inputs.default_nightly }}
+        INPUT_NIGHTLY_BASE_VERSION: ${{ inputs.nightly_base_version }}
+        INPUT_NIGHTLY_DATE: ${{ inputs.nightly_date }}
+        INPUT_NIGHTLY_FALLBACK: ${{ inputs.nightly_fallback }}
+        INPUT_FETCH_TAGS: ${{ inputs.fetch_tags }}
+        INPUT_ALLOW_EXISTING_NIGHTLY: ${{ inputs.allow_existing_nightly }}
+        INPUT_CONFIG_FILE: ${{ inputs.config_file }}
+      run: bash "${{ github.action_path }}/scripts/action/run.sh"

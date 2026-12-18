@@ -12,6 +12,9 @@ import (
 	"github.com/dtapps/release-version-action/pkg/version"
 )
 
+// Version 版本号，打包时通过 ldflags 注入（RawVersion）。
+var Version = "dev"
+
 func main() {
 	if err := run(os.Stdout, os.Stderr); err != nil {
 		fmt.Fprintf(os.Stderr, "错误: %v\n", err)
